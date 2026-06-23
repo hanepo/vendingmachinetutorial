@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Vending Machine — Wiring Guide</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #4ade80;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --orange: #fb923c;
+      --purple: #a78bfa;
+      --pink: #f472b6;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 24px 40px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(56,189,248,0.15);
+      color: var(--blue);
+      border: 1px solid rgba(56,189,248,0.3);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 36px; font-weight: 800; color: white; margin-bottom: 10px; }
+    .hero-sub { color: var(--muted); font-size: 16px; max-width: 560px; margin: 0 auto; }
+
+    /* ── Layout ── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+    .section { margin-bottom: 48px; }
+    h2 {
+      font-size: 20px; font-weight: 700;
+      color: var(--blue);
+      border-left: 3px solid var(--blue);
+      padding-left: 12px;
+      margin-bottom: 20px;
+    }
+    h3 { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    p { color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    /* ── BOM grid ── */
+    .bom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .bom-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .bom-icon { font-size: 28px; flex-shrink: 0; }
+    .bom-qty {
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(56,189,248,0.15);
+      color: var(--blue);
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-top: 2px;
+      display: inline-block;
+    }
+    .bom-name { font-size: 13px; font-weight: 600; }
+    .bom-pending { opacity: 0.5; }
+    .bom-pending .bom-qty { background: rgba(251,191,36,0.15); color: var(--yellow); }
+
+    /* ── Pin table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead th {
+      background: var(--bg);
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr { border-bottom: 1px solid rgba(51,65,85,0.5); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(56,189,248,0.04); }
+    td { padding: 10px 14px; vertical-align: middle; }
+    td:first-child { font-weight: 600; color: var(--text); }
+    .pin-badge {
+      display: inline-block;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(56,189,248,0.15);
+      color: var(--blue);
+      border: 1px solid rgba(56,189,248,0.2);
+    }
+    .wire { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+    .wire-red    { background: rgba(248,113,113,0.15); color: var(--red);    border: 1px solid rgba(248,113,113,0.3); }
+    .wire-black  { background: rgba(148,163,184,0.1);  color: #94a3b8;        border: 1px solid rgba(148,163,184,0.2); }
+    .wire-yellow { background: rgba(251,191,36,0.15);  color: var(--yellow);  border: 1px solid rgba(251,191,36,0.3); }
+    .wire-green  { background: rgba(74,222,128,0.15);  color: var(--green);   border: 1px solid rgba(74,222,128,0.3); }
+    .wire-blue   { background: rgba(56,189,248,0.15);  color: var(--blue);    border: 1px solid rgba(56,189,248,0.3); }
+    .wire-orange { background: rgba(251,146,60,0.15);  color: var(--orange);  border: 1px solid rgba(251,146,60,0.3); }
+    .wire-purple { background: rgba(167,139,250,0.15); color: var(--purple);  border: 1px solid rgba(167,139,250,0.3); }
+
+    /* ── Pico pinout visual ── */
+    .pico-wrap {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .pico-board {
+      display: inline-flex;
+      gap: 0;
+      background: #1a3a1a;
+      border: 3px solid #2d6a2d;
+      border-radius: 8px;
+      padding: 16px 8px;
+      min-width: 600px;
+    }
+    .pico-col { display: flex; flex-direction: column; gap: 2px; }
+    .pico-center {
+      width: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0 8px;
+      gap: 6px;
+    }
+    .pico-label { font-size: 10px; font-weight: 700; color: #4ade80; text-align: center; }
+    .pico-chip {
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 4px;
+      width: 80px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: #555;
+      font-weight: 700;
+    }
+    .pin-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 22px;
+    }
+    .pin-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      border: 2px solid #4ade80;
+      background: #1a3a1a;
+      flex-shrink: 0;
+    }
+    .pin-dot.used { background: #4ade80; }
+    .pin-name {
+      font-size: 10px;
+      font-family: monospace;
+      color: #94a3b8;
+      width: 48px;
+      text-align: right;
+    }
+    .pin-name.used { color: white; font-weight: 700; }
+    .pin-label {
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .right .pin-name { text-align: left; }
+
+    /* ── Slot cards grid ── */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .slot-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .slot-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .slot-badge {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800;
+      color: white;
+    }
+    .slot-mini-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+    .slot-mini-table td { padding: 4px 0; border-bottom: 1px solid rgba(51,65,85,0.4); }
+    .slot-mini-table tr:last-child td { border: none; }
+    .slot-mini-table td:first-child { color: var(--muted); width: 44px; }
+
+    /* ── Power warning ── */
+    .warning {
+      background: rgba(251,191,36,0.08);
+      border: 1px solid rgba(251,191,36,0.25);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .warning-icon { font-size: 22px; flex-shrink: 0; }
+    .warning-title { font-size: 14px; font-weight: 700; color: var(--yellow); margin-bottom: 4px; }
+    .warning-text  { font-size: 13px; color: var(--muted); }
+
+    /* ── Steps ── */
+    .steps { display: flex; flex-direction: column; gap: 12px; }
+    .step {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .step-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .step-body { flex: 1; }
+    .step-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+    .step-desc  { font-size: 13px; color: var(--muted); }
+
+    /* ── Tag ── */
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .tag-done    { background: rgba(74,222,128,0.15); color: var(--green);  }
+    .tag-pending { background: rgba(251,191,36,0.15); color: var(--yellow); }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 32px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 26px; }
+      .bom-grid { grid-template-columns: 1fr 1fr; }
+      .slot-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-badge">ECE521 — Group 6</div>
+  <h1>Smart Vending Machine</h1>
+  <p class="hero-sub">Full hardware wiring guide — Raspberry Pi Pico 2W with sensors, servos, and IoT integration</p>
+</div>
+
+<div class="container">
+
+  <!-- ── COMPONENTS ── -->
+  <div class="section">
+    <h2>Components List</h2>
+    <div class="bom-grid">
+      <div class="bom-item">
+        <div class="bom-icon">🖥️</div>
+        <div>
+          <div class="bom-name">Raspberry Pi Pico 2W</div>
+          <span class="bom-qty">× 1</span>
+        </div>
+      </div>
+      <div class="bom-item">
+        <div class="bom-icon">📡</div>
+        <div>
+          <div class="bom-name">HC-SR04 Ultrasonic</div>
+          <span class="bom-qty">× 4</span>
+        </div>
+      </div>
+      <div class="bom-item bom-pending">
+        <div class="bom-icon">⚙️</div>
+        <div>
+          <div class="bom-name">MG995 Servo Motor</div>
+          <span class="bom-qty" style="background:rgba(251,191,36,0.15);color:#fbbf24">× 4 (arriving)</span>
+        </div>
+      </div>
+      <div class="bom-item">
+        <div class="bom-icon">💧</div>
+        <div>
+          <div class="bom-name">Flying Fish Sensor</div>
+          <span class="bom-qty">× 1</span>
+        </div>
+      </div>
+      <div class="bom-item">
+        <div class="bom-icon">🔡</div>
+        <div>
+          <div class="bom-name">LCD I2C 16×2</div>
+          <span class="bom-qty">× 1</span>
+        </div>
+      </div>
+      <div class="bom-item">
+        <div class="bom-icon">🔔</div>
+        <div>
+          <div class="bom-name">Buzzer (Active)</div>
+          <span class="bom-qty">× 1</span>
+        </div>
+      </div>
+      <div class="bom-item">
+        <div class="bom-icon">💡</div>
+        <div>
+          <div class="bom-name">LED + 220Ω Resistor</div>
+          <span class="bom-qty">× 1</span>
+        </div>
+      </div>
+      <div class="bom-item">
+        <div class="bom-icon">🔌</div>
+        <div>
+          <div class="bom-name">5V Power Supply</div>
+          <span class="bom-qty bom-pending" style="background:rgba(251,191,36,0.15);color:#fbbf24">for servos</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PIN MAP ── -->
+  <div class="section">
+    <h2>Complete Pin Map</h2>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>Pin on Component</th>
+            <th>Pico 2W GPIO</th>
+            <th>Wire Color (suggested)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- LCD -->
+          <tr><td colspan="5" style="background:rgba(56,189,248,0.06); color:var(--blue); font-size:11px; padding:8px 14px; letter-spacing:1px; text-transform:uppercase; font-weight:700;">LCD I2C 16×2</td></tr>
+          <tr><td>LCD</td><td>VCC</td><td><span class="pin-badge">3.3V (pin 36)</span></td><td><span class="wire wire-red">RED</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>LCD</td><td>GND</td><td><span class="pin-badge">GND</span></td><td><span class="wire wire-black">BLACK</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>LCD</td><td>SDA</td><td><span class="pin-badge">GP4 (pin 6)</span></td><td><span class="wire wire-blue">BLUE</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>LCD</td><td>SCL</td><td><span class="pin-badge">GP5 (pin 7)</span></td><td><span class="wire wire-yellow">YELLOW</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <!-- Slot A1 -->
+          <tr><td colspan="5" style="background:rgba(74,222,128,0.06); color:var(--green); font-size:11px; padding:8px 14px; letter-spacing:1px; text-transform:uppercase; font-weight:700;">Slot A1 — HC-SR04 + Servo</td></tr>
+          <tr><td>HC-SR04 A1</td><td>VCC</td><td><span class="pin-badge">3.3V</span></td><td><span class="wire wire-red">RED</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>HC-SR04 A1</td><td>GND</td><td><span class="pin-badge">GND</span></td><td><span class="wire wire-black">BLACK</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>HC-SR04 A1</td><td>TRIG</td><td><span class="pin-badge">GP2 (pin 4)</span></td><td><span class="wire wire-green">GREEN</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>HC-SR04 A1</td><td>ECHO</td><td><span class="pin-badge">GP3 (pin 5)</span></td><td><span class="wire wire-orange">ORANGE</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>Servo A1</td><td>Signal (Yellow)</td><td><span class="pin-badge">GP6 (pin 9)</span></td><td><span class="wire wire-yellow">YELLOW</span></td><td><span class="tag tag-pending">⏳ Arriving</span></td></tr>
+          <tr><td>Servo A1</td><td>VCC (Red)</td><td><span class="pin-badge">5V ext. supply</span></td><td><span class="wire wire-red">RED</span></td><td><span class="tag tag-pending">⏳ Arriving</span></td></tr>
+          <tr><td>Servo A1</td><td>GND (Brown)</td><td><span class="pin-badge">GND (shared)</span></td><td><span class="wire wire-black">BLACK</span></td><td><span class="tag tag-pending">⏳ Arriving</span></td></tr>
+          <!-- Slot A2 -->
+          <tr><td colspan="5" style="background:rgba(167,139,250,0.06); color:var(--purple); font-size:11px; padding:8px 14px; letter-spacing:1px; text-transform:uppercase; font-weight:700;">Slot A2 — HC-SR04 + Servo</td></tr>
+          <tr><td>HC-SR04 A2</td><td>VCC</td><td><span class="pin-badge">3.3V</span></td><td><span class="wire wire-red">RED</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>HC-SR04 A2</td><td>GND</td><td><span class="pin-badge">GND</span></td><td><span class="wire wire-black">BLACK</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>HC-SR04 A2</td><td>TRIG</td><td><span class="pin-badge">GP7 (pin 10)</span></td><td><span class="wire wire-green">GREEN</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>HC-SR04 A2</td><td>ECHO</td><td><span class="pin-badge">GP8 (pin 11)</span></td><td><span class="wire wire-orange">ORANGE</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>Servo A2</td><td>Signal (Yellow)</td><td><span class="pin-badge">GP9 (pin 12)</span></td><td><span class="wire wire-yellow">YELLOW</span></td><td><span class="tag tag-pending">⏳ Arriving</span></td></tr>
+          <!-- Slot A3 -->
+          <tr><td colspan="5" style="background:rgba(251,146,60,0.06); color:var(--orange); font-size:11px; padding:8px 14px; letter-spacing:1px; text-transform:uppercase; font-weight:700;">Slot A3 — HC-SR04 + Servo</td></tr>
+          <tr><td>HC-SR04 A3</td><td>VCC</td><td><span class="pin-badge">3.3V</span></td><td><span class="wire wire-red">RED</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>HC-SR04 A3</td><td>GND</td><td><span class="pin-badge">GND</span></td><td><span class="wire wire-black">BLACK</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>HC-SR04 A3</td><td>TRIG</td><td><span class="pin-badge">GP10 (pin 14)</span></td><td><span class="wire wire-green">GREEN</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>HC-SR04 A3</td><td>ECHO</td><td><span class="pin-badge">GP11 (pin 15)</span></td><td><span class="wire wire-orange">ORANGE</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>Servo A3</td><td>Signal (Yellow)</td><td><span class="pin-badge">GP12 (pin 16)</span></td><td><span class="wire wire-yellow">YELLOW</span></td><td><span class="tag tag-pending">⏳ Arriving</span></td></tr>
+          <!-- Slot A4 -->
+          <tr><td colspan="5" style="background:rgba(248,113,113,0.06); color:var(--red); font-size:11px; padding:8px 14px; letter-spacing:1px; text-transform:uppercase; font-weight:700;">Slot A4 — HC-SR04 + Servo</td></tr>
+          <tr><td>HC-SR04 A4</td><td>VCC</td><td><span class="pin-badge">3.3V</span></td><td><span class="wire wire-red">RED</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>HC-SR04 A4</td><td>GND</td><td><span class="pin-badge">GND</span></td><td><span class="wire wire-black">BLACK</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>HC-SR04 A4</td><td>TRIG</td><td><span class="pin-badge">GP13 (pin 17)</span></td><td><span class="wire wire-green">GREEN</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>HC-SR04 A4</td><td>ECHO</td><td><span class="pin-badge">GP14 (pin 19)</span></td><td><span class="wire wire-orange">ORANGE</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>Servo A4</td><td>Signal (Yellow)</td><td><span class="pin-badge">GP15 (pin 20)</span></td><td><span class="wire wire-yellow">YELLOW</span></td><td><span class="tag tag-pending">⏳ Arriving</span></td></tr>
+          <!-- Shared -->
+          <tr><td colspan="5" style="background:rgba(251,191,36,0.06); color:var(--yellow); font-size:11px; padding:8px 14px; letter-spacing:1px; text-transform:uppercase; font-weight:700;">Shared — Output Chute &amp; Feedback</td></tr>
+          <tr><td>Flying Fish</td><td>VCC</td><td><span class="pin-badge">3.3V</span></td><td><span class="wire wire-red">RED</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>Flying Fish</td><td>GND</td><td><span class="pin-badge">GND</span></td><td><span class="wire wire-black">BLACK</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>Flying Fish</td><td>OUT</td><td><span class="pin-badge">GP16 (pin 21)</span></td><td><span class="wire wire-purple">PURPLE</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>Buzzer</td><td>+ (long leg)</td><td><span class="pin-badge">GP17 (pin 22)</span></td><td><span class="wire wire-blue">BLUE</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>Buzzer</td><td>− (short leg)</td><td><span class="pin-badge">GND</span></td><td><span class="wire wire-black">BLACK</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>LED</td><td>Anode (+) → 220Ω → </td><td><span class="pin-badge">GP18 (pin 24)</span></td><td><span class="wire wire-green">GREEN</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+          <tr><td>LED</td><td>Cathode (−)</td><td><span class="pin-badge">GND</span></td><td><span class="wire wire-black">BLACK</span></td><td><span class="tag tag-done">✓ Ready</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── SLOT QUICK REF ── -->
+  <div class="section">
+    <h2>Slot Quick Reference</h2>
+    <div class="slot-grid">
+      <div class="slot-card">
+        <div class="slot-header">
+          <div class="slot-badge" style="background:#16a34a">A1</div>
+          <div><div style="font-weight:700">Slot A1 — Milo</div><div style="font-size:11px;color:var(--muted)">HC-SR04 + Servo</div></div>
+        </div>
+        <table class="slot-mini-table">
+          <tr><td>TRIG</td><td><span class="pin-badge">GP2</span></td></tr>
+          <tr><td>ECHO</td><td><span class="pin-badge">GP3</span></td></tr>
+          <tr><td>SERVO</td><td><span class="pin-badge">GP6</span></td></tr>
+        </table>
+      </div>
+      <div class="slot-card">
+        <div class="slot-header">
+          <div class="slot-badge" style="background:#7c3aed">A2</div>
+          <div><div style="font-weight:700">Slot A2 — Nescafe</div><div style="font-size:11px;color:var(--muted)">HC-SR04 + Servo</div></div>
+        </div>
+        <table class="slot-mini-table">
+          <tr><td>TRIG</td><td><span class="pin-badge">GP7</span></td></tr>
+          <tr><td>ECHO</td><td><span class="pin-badge">GP8</span></td></tr>
+          <tr><td>SERVO</td><td><span class="pin-badge">GP9</span></td></tr>
+        </table>
+      </div>
+      <div class="slot-card">
+        <div class="slot-header">
+          <div class="slot-badge" style="background:#b45309">A3</div>
+          <div><div style="font-weight:700">Slot A3 — 100Plus</div><div style="font-size:11px;color:var(--muted)">HC-SR04 + Servo</div></div>
+        </div>
+        <table class="slot-mini-table">
+          <tr><td>TRIG</td><td><span class="pin-badge">GP10</span></td></tr>
+          <tr><td>ECHO</td><td><span class="pin-badge">GP11</span></td></tr>
+          <tr><td>SERVO</td><td><span class="pin-badge">GP12</span></td></tr>
+        </table>
+      </div>
+      <div class="slot-card">
+        <div class="slot-header">
+          <div class="slot-badge" style="background:#b91c1c">A4</div>
+          <div><div style="font-weight:700">Slot A4 — Mineral Water</div><div style="font-size:11px;color:var(--muted)">HC-SR04 + Servo</div></div>
+        </div>
+        <table class="slot-mini-table">
+          <tr><td>TRIG</td><td><span class="pin-badge">GP13</span></td></tr>
+          <tr><td>ECHO</td><td><span class="pin-badge">GP14</span></td></tr>
+          <tr><td>SERVO</td><td><span class="pin-badge">GP15</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HC-SR04 HOW IT WORKS ── -->
+  <div class="section">
+    <h2>How HC-SR04 Detects Stock</h2>
+    <div class="card">
+      <p style="margin-bottom:16px">Each sensor is mounted at the <strong style="color:white">back wall</strong> of its slot, pointing forward. Items are loaded from the front. As items are dispensed, the distance increases.</p>
+      <table>
+        <thead><tr><th>Distance Reading</th><th>Estimated Stock</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>0 – 2 cm</td><td>10 items (full)</td><td><span style="color:var(--green)">●</span> Full</td></tr>
+          <tr><td>2 – 4 cm</td><td>9 items</td><td><span style="color:var(--green)">●</span> OK</td></tr>
+          <tr><td>4 – 6 cm</td><td>8 items</td><td><span style="color:var(--green)">●</span> OK</td></tr>
+          <tr><td>6 – 8 cm</td><td>7 items</td><td><span style="color:var(--green)">●</span> OK</td></tr>
+          <tr><td>8 – 10 cm</td><td>6 items</td><td><span style="color:var(--green)">●</span> OK</td></tr>
+          <tr><td>10 – 12 cm</td><td>5 items</td><td><span style="color:var(--yellow)">●</span> Half</td></tr>
+          <tr><td>12 – 14 cm</td><td>4 items</td><td><span style="color:var(--yellow)">●</span> Half</td></tr>
+          <tr><td>14 – 16 cm</td><td>3 items</td><td><span style="color:var(--yellow)">●</span> Low</td></tr>
+          <tr><td>16 – 18 cm</td><td>2 items</td><td><span style="color:var(--orange)">●</span> Low</td></tr>
+          <tr><td>18 – 20 cm</td><td>1 item</td><td><span style="color:var(--orange)">●</span> Low</td></tr>
+          <tr><td>> 20 cm</td><td>0 items</td><td><span style="color:var(--red)">●</span> EMPTY — dispense blocked</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:14px;font-size:12px;color:var(--muted)">Formula used in code: <code style="background:#0f172a;padding:2px 6px;border-radius:4px;color:var(--blue)">stock = (20 - distance) / 2</code> &nbsp;|&nbsp; Each product ≈ 2 cm thick &nbsp;|&nbsp; Max 10 per slot</p>
+    </div>
+  </div>
+
+  <!-- ── POWER WIRING ── -->
+  <div class="section">
+    <h2>Power Wiring</h2>
+    <div class="warning" style="margin-bottom:16px">
+      <div class="warning-icon">⚠️</div>
+      <div>
+        <div class="warning-title">Servo motors MUST use a separate 5V power supply</div>
+        <div class="warning-text">MG995 servos can draw up to 1A each under load. Powering them from the Pico's USB 5V pin will damage the Pico or cause unstable behavior. Use an external 5V/5A power supply for all 4 servos.</div>
+      </div>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Component</th><th>Power Source</th><th>Current Draw</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Pico 2W</td><td>USB 5V (PC / charger)</td><td>~100 mA</td><td>Main controller</td></tr>
+          <tr><td>LCD I2C</td><td>Pico 3.3V pin</td><td>~20 mA</td><td>Safe from Pico</td></tr>
+          <tr><td>4× HC-SR04</td><td>Pico 3.3V pin</td><td>~60 mA total</td><td>Safe from Pico</td></tr>
+          <tr><td>Flying Fish</td><td>Pico 3.3V pin</td><td>~5 mA</td><td>Safe from Pico</td></tr>
+          <tr><td>Buzzer + LED</td><td>Pico GPIO</td><td>~20 mA</td><td>Safe from Pico</td></tr>
+          <tr><td>4× MG995 Servo</td><td><strong style="color:var(--yellow)">External 5V supply</strong></td><td>~4A max</td><td>Share GND with Pico</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3 style="margin-bottom:10px">Servo Power Connection (when servos arrive)</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Connect all 4 servo Red wires → External 5V supply (+)</div>
+            <div class="step-desc">Do NOT connect servo Red wire to Pico VBUS</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Connect all 4 servo Brown/Black wires → External 5V supply (−)</div>
+            <div class="step-desc">AND connect a jumper from external supply (−) to Pico GND — shared ground is essential</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Connect servo Yellow (signal) wires → GP6, GP9, GP12, GP15</div>
+            <div class="step-desc">Signal runs at 3.3V from Pico — MG995 accepts this</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SETUP STEPS ── -->
+  <div class="section">
+    <h2>Assembly Steps</h2>
+    <div class="card">
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Wire LCD I2C <span class="tag tag-done">✓ Done</span></div>
+            <div class="step-desc">GND → GND, VCC → 3.3V, SDA → GP4, SCL → GP5. I2C address 0x27 (try 0x3F if blank).</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Wire all 4 HC-SR04 sensors <span class="tag tag-done">✓ Done</span></div>
+            <div class="step-desc">Each sensor: VCC→3.3V, GND→GND, TRIG and ECHO to their assigned GPIO pins (see table above). Mount each sensor at the back wall of its slot, pointing forward.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Wire Flying Fish sensor <span class="tag tag-done">✓ Done</span></div>
+            <div class="step-desc">VCC → 3.3V, GND → GND, OUT → GP16. Mount at the output chute opening — product passes in front of it when dispensed.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Wire Buzzer and LED <span class="tag tag-done">✓ Done</span></div>
+            <div class="step-desc">Buzzer: + → GP17, − → GND. LED: anode → 220Ω resistor → GP18, cathode → GND.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <div class="step-title">Wire 4× MG995 Servo motors <span class="tag tag-pending">⏳ Pending arrival</span></div>
+            <div class="step-desc">Signal (Yellow) → GP6/GP9/GP12/GP15. Power (Red) → External 5V supply. Ground (Brown) → External GND + shared with Pico GND.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <div class="step-title">Upload firmware to Pico 2W</div>
+            <div class="step-desc">Hold BOOTSEL button while connecting USB. Drag .uf2 file to the RPI-RP2 drive. Or upload via Arduino IDE with Earle Philhower "Raspberry Pi Pico 2W" board selected.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">7</div>
+          <div class="step-body">
+            <div class="step-title">Verify in Serial Monitor (115200 baud)</div>
+            <div class="step-desc">You should see: <code style="background:#0f172a;padding:2px 6px;border-radius:4px;color:var(--green)">[WiFi] Connected → [READY] Machine online → [POLL] paymentStatus = idle</code></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SYSTEM FLOW ── -->
+  <div class="section">
+    <h2>System Flow</h2>
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; padding:8px 0">
+        <div style="background:#1e3a5f;border:1px solid #38bdf8;border-radius:10px;padding:10px 16px;text-align:center;min-width:110px">
+          <div style="font-size:22px">📱</div>
+          <div style="font-size:12px;font-weight:700;margin-top:4px">MIT App</div>
+          <div style="font-size:10px;color:var(--muted)">Select product</div>
+        </div>
+        <div style="color:var(--muted);font-size:18px">→</div>
+        <div style="background:#1e3a5f;border:1px solid #38bdf8;border-radius:10px;padding:10px 16px;text-align:center;min-width:110px">
+          <div style="font-size:22px">📷</div>
+          <div style="font-size:12px;font-weight:700;margin-top:4px">QR Code</div>
+          <div style="font-size:10px;color:var(--muted)">Shown on tablet</div>
+        </div>
+        <div style="color:var(--muted);font-size:18px">→</div>
+        <div style="background:#1e3a5f;border:1px solid #38bdf8;border-radius:10px;padding:10px 16px;text-align:center;min-width:110px">
+          <div style="font-size:22px">💳</div>
+          <div style="font-size:12px;font-weight:700;margin-top:4px">Payment Page</div>
+          <div style="font-size:10px;color:var(--muted)">Customer phone</div>
+        </div>
+        <div style="color:var(--muted);font-size:18px">→</div>
+        <div style="background:#1e3a5f;border:1px solid #38bdf8;border-radius:10px;padding:10px 16px;text-align:center;min-width:110px">
+          <div style="font-size:22px">🔥</div>
+          <div style="font-size:12px;font-weight:700;margin-top:4px">Firebase</div>
+          <div style="font-size:10px;color:var(--muted)">status = "paid"</div>
+        </div>
+        <div style="color:var(--muted);font-size:18px">→</div>
+        <div style="background:#1a3a1a;border:1px solid #4ade80;border-radius:10px;padding:10px 16px;text-align:center;min-width:110px">
+          <div style="font-size:22px">🖥️</div>
+          <div style="font-size:12px;font-weight:700;margin-top:4px;color:var(--green)">Pico 2W</div>
+          <div style="font-size:10px;color:var(--muted)">Polls every 3s</div>
+        </div>
+        <div style="color:var(--muted);font-size:18px">→</div>
+        <div style="background:#1a3a1a;border:1px solid #4ade80;border-radius:10px;padding:10px 16px;text-align:center;min-width:110px">
+          <div style="font-size:22px">⚙️</div>
+          <div style="font-size:12px;font-weight:700;margin-top:4px;color:var(--green)">Servo spins</div>
+          <div style="font-size:10px;color:var(--muted)">Pushes product</div>
+        </div>
+        <div style="color:var(--muted);font-size:18px">→</div>
+        <div style="background:#1a3a1a;border:1px solid #4ade80;border-radius:10px;padding:10px 16px;text-align:center;min-width:110px">
+          <div style="font-size:22px">💧</div>
+          <div style="font-size:12px;font-weight:700;margin-top:4px;color:var(--green)">Flying Fish</div>
+          <div style="font-size:10px;color:var(--muted)">Confirms drop</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Smart Vending Machine &nbsp;·&nbsp; ECE521 Group 6 &nbsp;·&nbsp; Pico 2W + Firebase + MIT App Inventor
+</footer>
+
+</body>
+</html>
